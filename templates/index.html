@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#071c17">
+<meta name="description" content="Чайный таун — {{COUNT}} позиций: церемонии, чай на дом, посуда, выпечка, сладости, сухофрукты, орехи, закуски и сыры.">
+<title>{{TITLE}} — меню, {{COUNT}} позиций</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230b2a24'/%3E%3Cpath d='M8 22h20a10 10 0 0 1-20 0z' fill='%23a8d24a'/%3E%3Cpath d='M28 24h4a5 5 0 0 1 0 10h-3' stroke='%23f2a93b' stroke-width='2.4' fill='none'/%3E%3Crect x='6' y='34' width='26' height='3' rx='1.5' fill='%23d2603a'/%3E%3C/svg%3E">
+{{FONTS}}
+{{PRELOAD}}
+<style>{{CSS}}</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span></span><span></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+      <path d="M8 22h20a10 10 0 0 1-20 0z" fill="var(--matcha)"/>
+      <path d="M28 24h4a5 5 0 0 1 0 10h-3" stroke="var(--amber)" stroke-width="2.4" fill="none"/>
+      <path d="M14 14c0-4 6-4 6-8M22 14c0-4 6-4 6-8" stroke="var(--porcelain)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
+      <rect x="6" y="34" width="26" height="3" rx="1.5" fill="var(--terra)"/>
+    </svg>
+    <span><b>Чайный таун</b><i>меню заведения</i></span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Разделы меню"></nav>
+  <div class="nav-actions">
+    <button class="ghost" id="themeBtn" type="button" aria-pressed="false">Фарфор</button>
+    <button class="cart-btn" id="cartBtn" type="button">Заказ <span class="badge" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Санкт-Петербург · 10:00 — 23:00</p>
+      <h1>Чай, который<br><em>заваривают при вас</em></h1>
+      <p class="lede">{{COUNT}} позиций в {{SECTION_COUNT}} разделах и {{HALL_COUNT}} залов для церемоний. Чай на дом, посуда, выпечка, сладости, сухофрукты, орехи, закуски и сыры — заказ соберётся справа, чек можно скачать.</p>
+      <div class="hero-actions">
+        <a class="primary" href="#menu">Смотреть меню</a>
+        <button class="ghost" id="surprise" type="button">Собрать сет наугад</button>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>{{COUNT}}</dt><dd>позиций в меню</dd></div>
+        <div><dt>{{SECTION_COUNT}}</dt><dd>разделов</dd></div>
+        <div><dt>{{HALL_COUNT}}</dt><dd>залов</dd></div>
+        <div><dt id="photoStat">—</dt><dd>фото из сети</dd></div>
+      </dl>
+    </div>
+    <div class="hero-art">
+      {{HERO}}
+      <div class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Настройки меню">
+    <div class="ctl">
+      <label for="q">Поиск</label>
+      <input id="q" type="search" placeholder="улун, чизкейк, матча, сыр…" autocomplete="off">
+    </div>
+    <div class="ctl">
+      <label for="sort">Сортировка</label>
+      <select id="sort">
+        <option value="default">по разделам</option>
+        <option value="price-asc">цена ↑</option>
+        <option value="price-desc">цена ↓</option>
+        <option value="time">быстрее готовятся</option>
+        <option value="name">по алфавиту</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="price">Цена до <output id="priceOut">{{MAX_PRICE}} ₽</output></label>
+      <input id="price" type="range" min="{{MIN_PRICE}}" max="{{MAX_PRICE}}" step="10" value="{{MAX_PRICE}}">
+    </div>
+    <div class="ctl">
+      <label for="density">Размер карточек <output id="densityOut">280</output></label>
+      <input id="density" type="range" min="200" max="420" step="10" value="280">
+    </div>
+    <div class="ctl switch"><label for="stock">Только в наличии</label><input id="stock" type="checkbox"></div>
+    <div class="ctl switch"><label for="listView">Списком</label><input id="listView" type="checkbox"></div>
+    <div class="ctl buttons">
+      <button class="ghost" id="resetBtn" type="button">Сбросить</button>
+      <span class="counter" id="counter">{{COUNT}} позиций</span>
+    </div>
+    <div class="chips" id="chips" aria-label="Категории"></div>
+  </section>
+
+  <div id="menu" class="menu"></div>
+  <noscript><div class="empty">Для фильтров и заказа включите JavaScript.</div></noscript>
+
+  <section class="halls">
+    <header class="section-head">
+      <h2>Залы для церемоний</h2><span class="rule"></span>
+      <p>Церемонию бронируют на компанию: цена указана за гостя, зал занят на всю длительность.</p>
+    </header>
+    <div class="hall-grid" id="hallGrid"></div>
+  </section>
+
+  <footer class="foot">
+    <p><b>Чайный таун</b> · меню собрано Python-скриптом <code>run.py</code></p>
+    <p id="buildInfo"></p>
+  </footer>
+</main>
+
+<aside class="tray" id="tray" aria-label="Ваш заказ" aria-hidden="true">
+  <header><h2>Ваш заказ</h2><button class="icon" id="trayClose" type="button" aria-label="Закрыть">×</button></header>
+  <div class="tray-body" id="trayBody"></div>
+  <footer>
+    <div class="sum"><span>Итого</span><b id="trayTotal">0 ₽</b></div>
+    <button class="primary wide" id="checkout" type="button">Оформить и получить чек</button>
+    <button class="ghost wide" id="clearCart" type="button">Очистить заказ</button>
+  </footer>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="modal" id="receipt" hidden role="dialog" aria-modal="true" aria-label="Чек">
+  <div class="modal-card">
+    <header><h2>Чек готов</h2><button class="icon" id="receiptClose" type="button" aria-label="Закрыть">×</button></header>
+    <pre id="receiptText"></pre>
+    <div class="modal-actions">
+      <button class="primary" id="downloadReceipt" type="button">Скачать .txt</button>
+      <button class="ghost" id="printReceipt" type="button">Печать</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>const DATA = {{DATA}};</script>
+<script>{{JS}}</script>
+</body>
+</html>
